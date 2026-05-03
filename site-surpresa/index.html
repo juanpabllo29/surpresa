@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nossas Memórias</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #3a2542, #131320 65%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: white;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,182,193,0.08) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: sparkle 20s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes sparkle {
+      from { transform: translateY(0); }
+      to { transform: translateY(-60px); }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1450px;
+      height: 92vh;
+      background: rgba(15,15,30,0.82);
+      border-radius: 28px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      grid-template-rows: 1fr 140px;
+      overflow: hidden;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 45px rgba(255,180,220,0.18);
+    }
+
+    .sidebar {
+      padding: 30px 20px;
+      background: rgba(10,10,20,0.65);
+      border-right: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .logo {
+      text-align: center;
+      padding: 25px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.04);
+      margin-bottom: 35px;
+      box-shadow: 0 0 20px rgba(255,180,220,0.08);
+    }
+
+    .contador-romantico span {
+      display: block;
+      font-size: 16px;
+      color: #ffd6e8;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .logo h1 {
+      font-size: 28px;
+      color: #ffe7f2;
+      text-shadow: 0 0 12px rgba(255,180,220,0.2);
+    }
+
+    .menu-item {
+      background: rgba(255,255,255,0.05);
+      padding: 18px;
+      border-radius: 16px;
+      border-left: 4px solid #ff9fc7;
+      font-size: 22px;
+      box-shadow: 0 0 15px rgba(255,180,220,0.08);
+    }
+
+    .aba-conteudo { display:none; }
+    .aba-conteudo.active { display:block; }
+    .cartas-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+    .carta {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      border:2px solid rgba(255,180,220,0.35);
+      border-radius:18px;
+      padding:30px 20px;
+      text-align:center;
+      cursor:pointer;
+      transition:.4s;
+      box-shadow:0 0 18px rgba(255,180,220,0.08);
+    }
+
+    .carta::before {
+      content:'';
+      position:absolute;
+      top:0;
+      left:0;
+      width:100%;
+      height:50%;
+      background:rgba(255,255,255,0.08);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transition:.4s;
+    }
+
+    .carta:hover::before {
+      transform: translateY(-8px);
+    }
+
+    .carta h3 {
+      margin-top:25px;
+      color:#ffe6f1;
+    }
+
+    .carta p {
+      margin-top:10px;
+      color:#ddd;
+      font-size:14px;
+    }
+
+    .carta:hover { background: rgba(255,255,255,0.05); border:2px solid rgba(255,180,220,0.3); border-radius:18px; padding:30px 20px; text-align:center; cursor:pointer; transition:.3s; }
+    .carta:hover { transform:scale(1.03); }
+    .carta.bloqueada { opacity:.5; cursor:not-allowed; }
+    .carta.especial { border-color:gold; box-shadow:0 0 18px rgba(255,215,0,0.25); }
+    .carta-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); justify-content:center; align-items:center; z-index:999; }
+    .carta-conteudo {
+      max-width:650px;
+      background: linear-gradient(145deg, #fffdfd, #ffeef5);
+      color:#333;
+      padding:35px;
+      border-radius:24px;
+      text-align:center;
+      box-shadow:0 0 35px rgba(255,180,220,0.25);
+      animation: abrirCarta .4s ease;
+    }
+
+    @keyframes abrirCarta {
+      from { transform: scale(0.8); opacity:0; }
+      to { transform: scale(1); opacity:1; }
+    }
+
+    .carta-conteudo { max-width:600px; background:#fff; color:#333; padding:30px; border-radius:20px; text-align:center; }
+    .main {
+      padding: 35px;
+      overflow-y: auto;
+    }
+
+    .main h2 {
+      font-size: 48px;
+      margin-bottom: 30px;
+      color: #fff2f8;
+      text-shadow: 0 0 15px rgba(255,180,220,0.12);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 25px;
+    }
+
+    .photo-card {
+      aspect-ratio: 1/1;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid rgba(255,180,220,0.45);
+      box-shadow: 0 0 18px rgba(255,180,220,0.15);
+      transition: transform .35s ease, box-shadow .35s ease;
+      cursor: pointer;
+      background: rgba(255,255,255,0.04);
+    }
+
+    .photo-card:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 28px rgba(255,180,220,0.35);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .player {
+      grid-column: 1 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 35px;
+      background: rgba(10,10,20,0.85);
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .song-info h3 {
+      font-size: 24px;
+      color: #ffe3ef;
+    }
+
+    .song-info p {
+      color: #ccc;
+    }
+
+    .controls {
+      flex: 1;
+      max-width: 720px;
+      margin: 0 30px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .buttons button {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      font-size: 30px;
+      color: #fff;
+      background: radial-gradient(circle, #ff8ebd, #ff5ca8);
+      box-shadow: 0 0 25px rgba(255,120,180,0.4);
+      transition: transform .3s ease, box-shadow .3s ease;
+    }
+
+    .buttons button:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 35px rgba(255,120,180,0.6);
+    }
+
+    .timeline {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .timeline span {
+      width: 45px;
+      font-size: 14px;
+      color: #ddd;
+    }
+
+    #progress {
+      flex: 1;
+      accent-color: #ff9fc7;
+      cursor: pointer;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+
+    .modal img {
+      max-width: 85%;
+      max-height: 85%;
+      border-radius: 20px;
+      box-shadow: 0 0 30px rgba(255,180,220,0.25);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="contador-romantico">
+          <span>Estamos juntos há</span>
+          <h1 id="contador">0 dias juntos</h1>
+        </div>
+      </div>
+      <div class="menu-item active" onclick="mostrarAba('memorias')"><span class="icon">🖼</span> Memórias</div>
+      <div class="menu-item" onclick="mostrarAba('cartas')"><span class="icon">✉</span> Cartas</div>
+    </aside>
+
+    <main class="main">
+      <section id="memorias" class="aba-conteudo active">
+      <h2>Uma Jornada de Amor</h2>
+      <div class="gallery">
+        <div class="photo-card"><img src="foto1.png"></div>
+        <div class="photo-card"><img src="foto2.png"></div>
+        <div class="photo-card"><img src="foto3.png"></div>
+        <div class="photo-card"><img src="foto4.png"></div>
+        <div class="photo-card"><img src="foto5.png"></div>
+        <div class="photo-card"><img src="foto6.png"></div>
+        <div class="photo-card"><img src="foto7.png"></div>
+        <div class="photo-card"><img src="foto8.png"></div>
+        <div class="photo-card"><img src="foto9.png"></div>
+      </div>
+      </section>
+      <section id="cartas" class="aba-conteudo cartas-area">
+        <h2>Cartas de Amor</h2>
+        <div class="cartas-grid" id="cartasGrid"></div>
+      </section>
+    </main>
+
+    <footer class="player">
+      <div class="song-info">
+        <h3>Para sempre</h3>
+        <p>Juan + Bianca ❤🔒︎</p>
+      </div>
+      <div class="controls">
+        <div class="buttons">
+          <button id="playPause">❤</button>
+        </div>
+        <div class="timeline">
+          <span id="currentTime">0:00</span>
+          <input type="range" id="progress" value="0" min="0" max="100">
+          <span id="duration">0:00</span>
+        </div>
+      </div>
+      <audio id="audio" src="musica.mp3"></audio>
+    </footer>
+  </div>
+
+  <div class="modal" id="modal">
+    <img id="modalImg" src="">
+  </div>
+
+  <script>
+    const audio = document.getElementById('audio');
+    const playPause = document.getElementById('playPause');
+    const progress = document.getElementById('progress');
+    const currentTimeEl = document.getElementById('currentTime');
+    const durationEl = document.getElementById('duration');
+    const modal = document.getElementById('modal');
+    const cartas = [
+      {
+        titulo: 'Carta 01: O Início (A Primeira Impressão)',
+        data: '2026-01-01',
+        msg: 'Olha, se alguém me dissesse um tempo atrás que eu ia estar aqui, criando algo só pra te ver sorrir, eu ia rir da cara da pessoa. Mas você chegou e bagunçou tudo (do jeito mais incrível possível). Essa primeira carta é só pra te lembrar que meu dia fica 100% melhor quando tem você nele.'
+      },
+      {
+        titulo: 'Carta 02: O "Web" que virou Real',
+        data: '2026-01-01',
+        msg: 'Muita gente não entende como a gente consegue estar tão perto mesmo com tantos quilômetros no meio. Mas a verdade é que a distância é só um detalhe quando a conexão é de outro mundo. Você é minha notificação favorita e meu pensamento constante.'
+      },
+      {
+        titulo: 'Carta 03: Admiro Você',
+        data: '2026-01-01',
+        msg: 'Eu fico aqui reparando no seu jeito, na sua força e em como você consegue ser fofa e decidida ao mesmo tempo. Você brilha muito, sabia? Tenho um orgulho danado da mulher que você é e de poder estar ao seu lado, mesmo que agora seja através de uma tela.'
+      },
+      {
+        titulo: 'Carta 04: Momentos Bobos',
+        data: '2026-01-01',
+        msg: 'As vezes eu me pego rindo sozinho lembrando de alguma coisa que você falou ou de uma figurinha que você mandou. São esses momentos pequenos que fazem eu ter certeza de que eu não quero estar em nenhum outro lugar se não for falando com você.'
+      },
+      {
+        titulo: 'Carta 05: O Futuro',
+        data: '2026-01-01',
+        msg: 'Sabe o que é mais doido? Eu fecho os olhos e já consigo projetar a gente no futuro. Não sei se vai ser em uma casa com jardim ou um apartamento no centro, mas sei que você vai estar lá. E, spoiler: eu vou continuar te irritando e te amando do mesmo jeito.'
+      },
+      {
+        titulo: 'Carta 06: Meu Porto Seguro',
+        data: '2026-01-01',
+        msg: 'Tem dias que o mundo lá fora parece pesado, mas basta uma mensagem sua pra tudo ficar mais leve. Obrigado por ser meu refúgio, por me ouvir e por me incentivar em cada projeto maluco que eu invento. Você é meu combustível, de verdade.'
+      },
+      {
+        titulo: 'Carta 07: O Que Eu Sinto',
+        data: '2026-01-01',
+        msg: 'Se eu tentasse programar um código pra explicar o que eu sinto, ia dar erro de sistema, porque não cabe em palavras (e nem em variáveis). É um sentimento que cresce todo dia e que me faz querer ser alguém melhor só pra te merecer.'
+      },
+      {
+        titulo: 'Carta 08: Para Sempre? Para Sempre.',
+        data: '2026-01-01',
+        msg: 'Chegamos na última carta, mas isso aqui tá longe de ser o fim. É só o começo de mais um capítulo da nossa história. Obrigado por aceitar essa jornada comigo. Eu te amo daqui até o servidor mais distante do universo!'
+      },
+      {
+        titulo: 'Para o Futuro: Depois do "Sim"',
+        data: '2030-11-26',
+        msg: 'Lembra de quando a gente se falava por uma tela e eu te mandava cartas digitais? Pois é, agora eu posso te falar tudo isso olhando nos seus olhos, todo santo dia, ao acordar. Casar com você foi a melhor decisão que eu já tomei na vida. A distância agora é zero, e o nosso "para sempre" finalmente começou. Obrigado por ter acreditado na gente desde o início. Eu te amo, minha esposa.'
+      }
+    ];
+    const modalImg = document.getElementById('modalImg');
+
+    function formatTime(time) {
+      const min = Math.floor(time / 60);
+      const sec = Math.floor(time % 60).toString().padStart(2, '0');
+      return `${min}:${sec}`;
+    }
+
+    audio.addEventListener('loadedmetadata', () => {
+      progress.max = Math.floor(audio.duration);
+      durationEl.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      progress.value = Math.floor(audio.currentTime);
+      currentTimeEl.textContent = formatTime(audio.currentTime);
+    });
+
+    progress.addEventListener('input', () => audio.currentTime = progress.value);
+
+    playPause.addEventListener('click', () => {
+      if(audio.paused){
+        audio.play();
+        playPause.textContent = '❚❚';
+      } else {
+        audio.pause();
+        playPause.textContent = '❤';
+      }
+    });
+
+    document.querySelectorAll('.photo-card img').forEach(img => {
+      img.addEventListener('click', () => {
+        modal.style.display = 'flex';
+        modalImg.src = img.src;
+      });
+    });
+
+    modal.addEventListener('click', () => modal.style.display = 'none');
+
+    function mostrarAba(id){
+      document.querySelectorAll('.aba-conteudo').forEach(el=>el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function carregarCartas(){
+      const grid = document.getElementById('cartasGrid');
+      const hoje = new Date();
+      cartas.forEach((carta,i)=>{
+        const liberada = hoje >= new Date(carta.data);
+        const div = document.createElement('div');
+        div.className = `carta ${!liberada ? 'bloqueada' : ''} ${carta.titulo === 'Carta Especial' ? 'especial' : ''}`;
+        div.innerHTML = `<h3>${carta.titulo}</h3><p>${liberada ? 'Abrir carta' : 'Disponível em '+carta.data}</p>`;
+        if(liberada) div.onclick = ()=>abrirCarta(carta.msg);
+        grid.appendChild(div);
+      });
+    }
+
+    function abrirCarta(msg){
+      document.getElementById('mensagemCarta').textContent = msg;
+      document.getElementById('cartaModal').style.display='flex';
+    }
+
+    carregarCartas();
+
+    function atualizarContador() {
+      const dataInicio = new Date('2025-11-26'); // ALTERE AQUI PARA A DATA DE VOCÊS
+      const hoje = new Date();
+
+      let anos = hoje.getFullYear() - dataInicio.getFullYear();
+      let meses = hoje.getMonth() - dataInicio.getMonth();
+      let dias = hoje.getDate() - dataInicio.getDate();
+
+      if (dias < 0) {
+        meses--;
+        const ultimoMes = new Date(hoje.getFullYear(), hoje.getMonth(), 0);
+        dias += ultimoMes.getDate();
+      }
+
+      if (meses < 0) {
+        anos--;
+        meses += 12;
+      }
+
+      let texto = '';
+      if (anos > 0) texto += `${anos} ano${anos > 1 ? 's' : ''}, `;
+      if (meses > 0) texto += `${meses} mes${meses > 1 ? 'es' : ''} e `;
+      texto += `${dias} dia${dias > 1 ? 's' : ''}`;
+
+      document.getElementById('contador').textContent = texto;
+    }
+
+    atualizarContador();
+  </script>
+  <div class="carta-modal" id="cartaModal" onclick="this.style.display='none'">
+    <div class="carta-conteudo">
+      <h2>Sua Carta</h2>
+      <p id="mensagemCarta"></p>
+    </div>
+  </div>
+</body>
+</html>
